@@ -334,57 +334,95 @@ function countErrors() {
     }
 }
 
-// Saves the user's score to the selected difficulty.
+// Data persistence: Save the top three fastest scores.
+
 function saveScore() {
 
-    // Creates an object containing the user's score information.
+    // Store the username and completion time.
     let newScore = {
         name: username.value.trim(),
         time: timer[3],
         displayTime: theTimer.innerHTML
     };
 
-    // Variables used to select the score array and storage name.
     let scores;
     let storageName;
 
-    // Selects the leaderboard for easy difficulty.
+    // Select the score array based on the current difficulty.
     if (difficulty.value === "easy") {
 
         scores = easyScores;
         storageName = "easyScores";
 
-    // Selects the leaderboard for medium difficulty.
     } else if (difficulty.value === "medium") {
 
         scores = mediumScores;
         storageName = "mediumScores";
 
-    // Selects the leaderboard for hard difficulty.
     } else {
 
         scores = hardScores;
         storageName = "hardScores";
     }
 
-    // Adds the user's new score to the selected array.
+    // Add the new score to the selected array.
     scores.push(newScore);
 
-    // Sorts the scores from the lowest to highest completion time.
+    // Sort the scores from fastest to slowest.
     scores.sort(function(a, b) {
         return a.time - b.time;
     });
 
-    // Removes the slowest score if there are more than three.
+    // Keep only the top three fastest scores.
     if (scores.length > 3) {
         scores.pop();
     }
 
-    // Converts the array into a string and saves it in Local Storage.
+    // Save the selected difficulty scores in Local Storage.
     localStorage.setItem(storageName, JSON.stringify(scores));
 
-    // Updates the leaderboards on the webpage.
+    // Update all three leaderboards.
     displayScores();
+}
+
+
+
+
+// Display saved scores using the DOM methods from Week 12.
+
+function displayScores() {
+
+    // Display the scores for each difficulty.
+    displayLeaderboard(easyScores, easyScoreList);
+    displayLeaderboard(mediumScores, mediumScoreList);
+    displayLeaderboard(hardScores, hardScoreList);
+}
+
+
+// Create the leaderboard using the selected array and HTML element.
+
+function displayLeaderboard(scores, scoreList) {
+
+    // Clear the leaderboard before displaying the scores.
+    scoreList.innerHTML = "";
+
+    // Loop through the selected score array.
+    for (let i = 0; i < scores.length; i++) {
+
+        // Create a new list element.
+        let scoreElement = document.createElement("li");
+
+        // Create a text node containing the username and time.
+        let scoreText = document.createTextNode(
+            scores[i].name + " - " + scores[i].displayTime
+        );
+
+        // Add the text node to the list element.
+        scoreElement.appendChild(scoreText);
+
+        // Add the list element to the leaderboard.
+        scoreList.appendChild(scoreElement);
+    }
 }
 
 
